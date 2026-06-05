@@ -1,0 +1,3631 @@
+{
+    "openapi": "3.0.1",
+    "info": {
+        "title": "EFMS API",
+        "description": "Enterprise Financial Management System APIs",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://localhost:8080/api/core",
+            "description": "Generated server url"
+        }
+    ],
+    "tags": [
+        {
+            "name": "Partners",
+            "description": "Quản lý Đối tác (Khách hàng / Nhà cung cấp)"
+        },
+        {
+            "name": "Bank Accounts",
+            "description": "Quản lý Tài khoản Ngân hàng (Cash & Bank)"
+        },
+        {
+            "name": "Accounts",
+            "description": "Quản lý tài khoản kế toán"
+        },
+        {
+            "name": "Invoice Approval",
+            "description": "Phê duyệt AP Bill — quản lý trạng thái trực tiếp trên DB"
+        },
+        {
+            "name": "Invoices",
+            "description": "Quản lý Hóa đơn / Bill (AR / AP)"
+        },
+        {
+            "name": "Audit Logs",
+            "description": "Lịch sử thay đổi dữ liệu tài chính (Core Service)"
+        },
+        {
+            "name": "Payments",
+            "description": "Quản lý Thanh toán (Thu / Chi)"
+        },
+        {
+            "name": "Journal Entries",
+            "description": "Danh sách bút toán kế toán (Read-only)"
+        },
+        {
+            "name": "Dashboard",
+            "description": "API tổng hợp dữ liệu cho trang Dashboard"
+        }
+    ],
+    "paths": {
+        "/v1/payments/{id}": {
+            "get": {
+                "tags": [
+                    "Payments"
+                ],
+                "summary": "Chi tiết Phiếu thanh toán kèm các khoản phân bổ",
+                "operationId": "getDetail",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponsePaymentResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Payments"
+                ],
+                "summary": "Cập nhật phiếu thanh toán",
+                "operationId": "update",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreatePaymentRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponsePaymentResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Payments"
+                ],
+                "summary": "Xoá hoàn toàn thanh toán (chỉ khi chưa Post GL)",
+                "operationId": "delete",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponseVoid"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/partners/{id}": {
+            "get": {
+                "tags": [
+                    "Partners"
+                ],
+                "summary": "Chi tiết đối tác",
+                "operationId": "getById",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponsePartnerResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Partners"
+                ],
+                "summary": "Cập nhật đối tác",
+                "operationId": "update_1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreatePartnerRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponsePartnerResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/invoices/{id}": {
+            "get": {
+                "tags": [
+                    "Invoices"
+                ],
+                "summary": "Chi tiết hóa đơn kèm các dòng lines",
+                "operationId": "getInvoiceDetail",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponseInvoiceResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Invoices"
+                ],
+                "summary": "Cập nhật Hóa đơn (chỉ khi draft)",
+                "operationId": "updateDraftInvoice",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/InvoiceRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponseInvoiceResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Invoices"
+                ],
+                "summary": "Xoá hoàn toàn hóa đơn (chỉ draft)",
+                "operationId": "deleteInvoice",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponseVoid"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/finance/bank-accounts/{id}": {
+            "get": {
+                "tags": [
+                    "Bank Accounts"
+                ],
+                "summary": "Chi tiết tài khoản ngân hàng",
+                "operationId": "getById_1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponseBankAccountResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Bank Accounts"
+                ],
+                "summary": "Cập nhật tài khoản ngân hàng",
+                "operationId": "update_2",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateBankAccountRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponseBankAccountResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/accounting/accounts/{id}": {
+            "get": {
+                "tags": [
+                    "Accounts"
+                ],
+                "summary": "Chi tiết tài khoản",
+                "operationId": "getById_2",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "UUID tài khoản",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponseAccountResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Accounts"
+                ],
+                "summary": "Cập nhật tài khoản",
+                "operationId": "update_3",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "UUID tài khoản",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateAccountRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponseAccountResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/payments": {
+            "get": {
+                "tags": [
+                    "Payments"
+                ],
+                "summary": "Danh sách phiếu thanh toán (Thu/Chi)",
+                "operationId": "list",
+                "parameters": [
+                    {
+                        "name": "companyId",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "paymentType",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "partnerId",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 0
+                        }
+                    },
+                    {
+                        "name": "size",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponsePagedResponsePaymentResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Payments"
+                ],
+                "summary": "Tạo thanh toán mới",
+                "operationId": "create",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreatePaymentRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponsePaymentResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/payments/{id}/post": {
+            "post": {
+                "tags": [
+                    "Payments"
+                ],
+                "summary": "Ghi sổ bút toán tổng hợp (Post payment → GL)",
+                "operationId": "postPayment",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponsePaymentResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/partners": {
+            "get": {
+                "tags": [
+                    "Partners"
+                ],
+                "summary": "Danh sách đối tác (phân trang)",
+                "operationId": "list_1",
+                "parameters": [
+                    {
+                        "name": "companyId",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "description": "Loại (customer/vendor)",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Từ khóa tìm kiếm",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 0
+                        }
+                    },
+                    {
+                        "name": "size",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponsePagedResponsePartnerResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Partners"
+                ],
+                "summary": "Tạo đối tác mới",
+                "operationId": "create_1",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreatePartnerRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponsePartnerResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/invoices": {
+            "get": {
+                "tags": [
+                    "Invoices"
+                ],
+                "summary": "Danh sách hóa đơn (có phân trang và filter)",
+                "operationId": "listInvoices",
+                "parameters": [
+                    {
+                        "name": "companyId",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "invoiceType",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "partnerId",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 0
+                        }
+                    },
+                    {
+                        "name": "size",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponsePagedResponseInvoiceResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Invoices"
+                ],
+                "summary": "Tạo Hóa đơn (draft)",
+                "operationId": "createDraftInvoice",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/InvoiceRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponseInvoiceResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/invoices/{id}/reject": {
+            "post": {
+                "tags": [
+                    "Invoices"
+                ],
+                "summary": "Từ chối duyệt hóa đơn (AP) — AP Reject. Cập nhật approval_status=rejected trực tiếp vào DB",
+                "operationId": "rejectInvoice",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "comment",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponseInvoiceResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/invoices/{id}/confirm": {
+            "post": {
+                "tags": [
+                    "Invoices"
+                ],
+                "summary": "Xác nhận hóa đơn (draft → open)",
+                "operationId": "confirmInvoiceToProcess",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponseInvoiceResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/invoices/{id}/cancel": {
+            "post": {
+                "tags": [
+                    "Invoices"
+                ],
+                "summary": "Huỷ hóa đơn",
+                "operationId": "cancelInvoice",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponseInvoiceResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/invoices/{id}/approve": {
+            "post": {
+                "tags": [
+                    "Invoices"
+                ],
+                "summary": "Duyệt hóa đơn mua hàng (AP) — AP Approve. Cập nhật approval_status=approved trực tiếp vào DB",
+                "operationId": "approveInvoice",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "comment",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponseInvoiceResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/finance/bank-accounts": {
+            "get": {
+                "tags": [
+                    "Bank Accounts"
+                ],
+                "summary": "Danh sách tài khoản ngân hàng",
+                "operationId": "list_2",
+                "parameters": [
+                    {
+                        "name": "companyId",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "description": "Loại (checking, savings)",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Từ khoá",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 0
+                        }
+                    },
+                    {
+                        "name": "size",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponsePagedResponseBankAccountResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Bank Accounts"
+                ],
+                "summary": "Tạo tài khoản ngân hàng",
+                "operationId": "create_2",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateBankAccountRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponseBankAccountResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/accounting/accounts": {
+            "get": {
+                "tags": [
+                    "Accounts"
+                ],
+                "summary": "Danh sách tài khoản",
+                "description": "Lấy danh sách tài khoản theo công ty. Truyền tree=true để lấy dạng cây.",
+                "operationId": "list_4",
+                "parameters": [
+                    {
+                        "name": "companyId",
+                        "in": "query",
+                        "description": "UUID công ty",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "tree",
+                        "in": "query",
+                        "description": "Trả về dạng cây nếu true",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponseListAccountResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Accounts"
+                ],
+                "summary": "Tạo tài khoản mới",
+                "operationId": "create_3",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateAccountRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponseAccountResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/partners/{id}/toggle-active": {
+            "patch": {
+                "tags": [
+                    "Partners"
+                ],
+                "summary": "Bật / tắt đối tác",
+                "operationId": "toggleActive",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponsePartnerResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/finance/bank-accounts/{id}/toggle-active": {
+            "patch": {
+                "tags": [
+                    "Bank Accounts"
+                ],
+                "summary": "Bật/Tắt trạng thái hoạt động tài khoản",
+                "operationId": "toggleActive_1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponseBankAccountResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/accounting/accounts/{id}/toggle-active": {
+            "patch": {
+                "tags": [
+                    "Accounts"
+                ],
+                "summary": "Bật / tắt trạng thái tài khoản",
+                "operationId": "toggleActive_2",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "UUID tài khoản",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponseAccountResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/partners/{id}/invoices": {
+            "get": {
+                "tags": [
+                    "Partners"
+                ],
+                "summary": "Lịch sử hóa đơn của đối tác",
+                "operationId": "getPartnerInvoices",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponseListInvoiceResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/partners/{id}/balance": {
+            "get": {
+                "tags": [
+                    "Partners"
+                ],
+                "summary": "Số dư công nợ của đối tác",
+                "operationId": "getBalance",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponseBigDecimal"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/invoices/overdue": {
+            "get": {
+                "tags": [
+                    "Invoices"
+                ],
+                "summary": "Lấy các hóa đơn quá hạn chưa thanh toán (AR/AP)",
+                "operationId": "getOverdueInvoices",
+                "parameters": [
+                    {
+                        "name": "companyId",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponseListInvoiceResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/invoices/export": {
+            "get": {
+                "tags": [
+                    "Invoices"
+                ],
+                "summary": "Xuất danh sách Hóa đơn",
+                "operationId": "exportInvoiceList",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponseString"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/invoices/aging": {
+            "get": {
+                "tags": [
+                    "Invoices"
+                ],
+                "summary": "Lấy Báo cáo Tuổi nợ AR/AP",
+                "operationId": "getAgingReport",
+                "parameters": [
+                    {
+                        "name": "companyId",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponseString"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/invoice-tasks/tasks": {
+            "get": {
+                "tags": [
+                    "Invoice Approval"
+                ],
+                "summary": "Danh sách AP Bill đang chờ phê duyệt",
+                "operationId": "getPendingApprovals",
+                "parameters": [
+                    {
+                        "name": "companyId",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 0
+                        }
+                    },
+                    {
+                        "name": "size",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 10
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponsePagedResponseInvoiceResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/invoice-tasks/tasks/{invoiceId}/invoice": {
+            "get": {
+                "tags": [
+                    "Invoice Approval"
+                ],
+                "summary": "Chi tiết hóa đơn AP đang chờ duyệt",
+                "operationId": "getInvoiceDetail_1",
+                "parameters": [
+                    {
+                        "name": "invoiceId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponseInvoiceResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/finance/bank-accounts/{id}/balance": {
+            "get": {
+                "tags": [
+                    "Bank Accounts"
+                ],
+                "summary": "Lấy Số dư tài khoản hiện tại",
+                "operationId": "getBalance_1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponseBigDecimal"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/dashboard/summary": {
+            "get": {
+                "tags": [
+                    "Dashboard"
+                ],
+                "summary": "Tổng hợp dữ liệu Dashboard",
+                "operationId": "getDashboardSummary",
+                "parameters": [
+                    {
+                        "name": "companyId",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponseDashboardSummaryResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/audit-logs": {
+            "get": {
+                "tags": [
+                    "Audit Logs"
+                ],
+                "summary": "Danh sách audit log (toàn hệ thống, có phân trang)",
+                "operationId": "listAuditLogs",
+                "parameters": [
+                    {
+                        "name": "X-Company-Id",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "tableName",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 0
+                        }
+                    },
+                    {
+                        "name": "size",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponsePagedResponseAuditLogResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/audit-logs/record": {
+            "get": {
+                "tags": [
+                    "Audit Logs"
+                ],
+                "summary": "Timeline lịch sử thay đổi của một record cụ thể",
+                "operationId": "getRecordHistory",
+                "parameters": [
+                    {
+                        "name": "X-Company-Id",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "tableName",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "recordId",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponseListAuditLogResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/accounting/journals": {
+            "get": {
+                "tags": [
+                    "Journal Entries"
+                ],
+                "summary": "Danh sách bút toán (phân trang, lọc theo trạng thái / ngày)",
+                "operationId": "list_3",
+                "parameters": [
+                    {
+                        "name": "companyId",
+                        "in": "query",
+                        "description": "UUID công ty",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Lọc theo trạng thái: draft, posted, cancelled",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "fromDate",
+                        "in": "query",
+                        "description": "Từ ngày (yyyy-MM-dd)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "toDate",
+                        "in": "query",
+                        "description": "Đến ngày (yyyy-MM-dd)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Trang hiện tại (0-indexed)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 0
+                        }
+                    },
+                    {
+                        "name": "size",
+                        "in": "query",
+                        "description": "Số phần tử mỗi trang",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponsePagedResponseJournalEntryResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/accounting/journals/{id}": {
+            "get": {
+                "tags": [
+                    "Journal Entries"
+                ],
+                "summary": "Chi tiết bút toán kèm các dòng Nợ/Có",
+                "operationId": "getDetail_1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "UUID bút toán",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponseJournalEntryResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/accounting/accounts/{id}/balance": {
+            "get": {
+                "tags": [
+                    "Accounts"
+                ],
+                "summary": "Số dư tài khoản theo kỳ hoặc khoảng ngày",
+                "operationId": "getBalance_2",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "UUID tài khoản",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "fromDate",
+                        "in": "query",
+                        "description": "Ngày bắt đầu (yyyy-MM-dd)",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "toDate",
+                        "in": "query",
+                        "description": "Ngày kết thúc (yyyy-MM-dd)",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponseAccountBalanceResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/accounting/accounts/page": {
+            "get": {
+                "tags": [
+                    "Accounts"
+                ],
+                "summary": "Danh sách tài khoản",
+                "description": "Lấy danh sách tài khoản theo công ty (pagination).",
+                "operationId": "listPage",
+                "parameters": [
+                    {
+                        "name": "companyId",
+                        "in": "query",
+                        "description": "UUID công ty",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 0
+                        }
+                    },
+                    {
+                        "name": "size",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "default": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponsePagedResponseAccountResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "CreatePaymentRequest": {
+                "required": [
+                    "amount",
+                    "partnerId",
+                    "paymentDate",
+                    "paymentType"
+                ],
+                "type": "object",
+                "properties": {
+                    "paymentType": {
+                        "maxLength": 10,
+                        "minLength": 0,
+                        "type": "string",
+                        "description": "Loại giao dịch (in / out)",
+                        "example": "in"
+                    },
+                    "partnerId": {
+                        "type": "string",
+                        "description": "UUID đối tác",
+                        "format": "uuid"
+                    },
+                    "paymentDate": {
+                        "type": "string",
+                        "description": "Ngày giao dịch",
+                        "format": "date",
+                        "example": "2025-01-15"
+                    },
+                    "currencyCode": {
+                        "maxLength": 3,
+                        "minLength": 0,
+                        "type": "string",
+                        "description": "Loại tiền tệ",
+                        "example": "VND"
+                    },
+                    "exchangeRate": {
+                        "type": "number",
+                        "description": "Tỷ giá quy đổi (mặc định 1)",
+                        "example": 1.0
+                    },
+                    "amount": {
+                        "minimum": 0.01,
+                        "exclusiveMinimum": false,
+                        "type": "number",
+                        "description": "Số tiền thanh toán",
+                        "example": 1000000.0
+                    },
+                    "paymentMethod": {
+                        "maxLength": 50,
+                        "minLength": 0,
+                        "type": "string",
+                        "description": "Phương thức thanh toán (cash, bank, card...)",
+                        "example": "bank"
+                    },
+                    "bankAccountId": {
+                        "type": "string",
+                        "description": "UUID tài khoản ngân hàng (nếu method=bank)",
+                        "format": "uuid"
+                    },
+                    "reference": {
+                        "maxLength": 255,
+                        "minLength": 0,
+                        "type": "string",
+                        "description": "Số tham chiếu / Lý do",
+                        "example": "Thu tiền hóa đơn INV-001"
+                    },
+                    "companyId": {
+                        "type": "string",
+                        "description": "UUID công ty sở hữu",
+                        "format": "uuid"
+                    },
+                    "invoiceId": {
+                        "type": "string",
+                        "description": "UUID của hóa đơn cần thanh toán",
+                        "format": "uuid"
+                    }
+                },
+                "description": "Payload tạo/cập nhật phiếu thu/chi"
+            },
+            "ApiResponsePaymentResponse": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/PaymentResponse"
+                    }
+                }
+            },
+            "PaymentResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "ID thanh toán",
+                        "format": "uuid"
+                    },
+                    "paymentType": {
+                        "type": "string",
+                        "description": "Loại thanh toán (in / out)",
+                        "example": "in"
+                    },
+                    "partnerId": {
+                        "type": "string",
+                        "description": "ID Đối tác",
+                        "format": "uuid"
+                    },
+                    "partnerName": {
+                        "type": "string",
+                        "description": "Tên Đối tác",
+                        "example": "Công ty TNHH XYZ"
+                    },
+                    "paymentDate": {
+                        "type": "string",
+                        "description": "Ngày thanh toán",
+                        "format": "date"
+                    },
+                    "currencyCode": {
+                        "type": "string",
+                        "description": "Loại tiền",
+                        "example": "VND"
+                    },
+                    "amount": {
+                        "type": "number",
+                        "description": "Tổng số tiền thanh toán"
+                    },
+                    "paymentMethod": {
+                        "type": "string",
+                        "description": "Phương thức (bank, cash...)",
+                        "example": "bank"
+                    },
+                    "reference": {
+                        "type": "string",
+                        "description": "Diễn giải / tham chiếu",
+                        "example": "Thu tiền hóa đơn 001"
+                    },
+                    "journalEntryId": {
+                        "type": "string",
+                        "description": "ID bút toán (nếu đã post)",
+                        "format": "uuid"
+                    },
+                    "createdBy": {
+                        "type": "string",
+                        "description": "Người nhận/chi",
+                        "format": "uuid"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "description": "Thời gian tạo",
+                        "format": "date-time"
+                    },
+                    "invoiceId": {
+                        "type": "string",
+                        "description": "ID Hóa đơn liên kết",
+                        "format": "uuid"
+                    },
+                    "invoiceNumber": {
+                        "type": "string",
+                        "description": "Số hóa đơn liên kết"
+                    },
+                    "bankAccountId": {
+                        "type": "string",
+                        "description": "ID Tài khoản ngân hàng / tiền mặt",
+                        "format": "uuid"
+                    },
+                    "bankAccountName": {
+                        "type": "string",
+                        "description": "Tên Tài khoản ngân hàng / tiền mặt"
+                    }
+                },
+                "description": "Thông tin phiếu thu/chi"
+            },
+            "CreatePartnerRequest": {
+                "required": [
+                    "apAccountId",
+                    "arAccountId",
+                    "name",
+                    "type"
+                ],
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "maxLength": 255,
+                        "minLength": 0,
+                        "type": "string",
+                        "description": "Tên đối tác",
+                        "example": "Công ty TNHH ABC"
+                    },
+                    "type": {
+                        "maxLength": 20,
+                        "minLength": 0,
+                        "type": "string",
+                        "description": "Loại đối tác (customer / vendor)",
+                        "example": "customer"
+                    },
+                    "taxCode": {
+                        "maxLength": 50,
+                        "minLength": 0,
+                        "type": "string",
+                        "description": "Mã số thuế",
+                        "example": "0101234567"
+                    },
+                    "phone": {
+                        "maxLength": 50,
+                        "minLength": 0,
+                        "type": "string",
+                        "description": "Số điện thoại",
+                        "example": "0987654321"
+                    },
+                    "email": {
+                        "maxLength": 255,
+                        "minLength": 0,
+                        "type": "string",
+                        "description": "Email",
+                        "example": "contact@abc.com"
+                    },
+                    "address": {
+                        "type": "string",
+                        "description": "Địa chỉ",
+                        "example": "123 Đường A, Quận B, TP.C"
+                    },
+                    "arAccountId": {
+                        "type": "string",
+                        "description": "UUID tài khoản phải thu (AR) mặc định",
+                        "format": "uuid"
+                    },
+                    "apAccountId": {
+                        "type": "string",
+                        "description": "UUID tài khoản phải trả (AP) mặc định",
+                        "format": "uuid"
+                    },
+                    "companyId": {
+                        "type": "string",
+                        "description": "UUID công ty sở hữu",
+                        "format": "uuid"
+                    }
+                },
+                "description": "Payload tạo/cập nhật đối tác (Khách hàng / NCC)"
+            },
+            "ApiResponsePartnerResponse": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/PartnerResponse"
+                    }
+                }
+            },
+            "PartnerResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "ID đối tác",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "Tên",
+                        "example": "Công ty TNHH ABC"
+                    },
+                    "type": {
+                        "type": "string",
+                        "description": "Loại (customer / vendor)",
+                        "example": "customer"
+                    },
+                    "taxCode": {
+                        "type": "string",
+                        "description": "Mã số thuế",
+                        "example": "0101234567"
+                    },
+                    "phone": {
+                        "type": "string",
+                        "description": "Điện thoại"
+                    },
+                    "email": {
+                        "type": "string",
+                        "description": "Email"
+                    },
+                    "address": {
+                        "type": "string",
+                        "description": "Địa chỉ"
+                    },
+                    "arAccountId": {
+                        "type": "string",
+                        "description": "ID tài khoản AR",
+                        "format": "uuid"
+                    },
+                    "arAccountCode": {
+                        "type": "string",
+                        "description": "Mã tài khoản AR",
+                        "example": "131"
+                    },
+                    "apAccountId": {
+                        "type": "string",
+                        "description": "ID tài khoản AP",
+                        "format": "uuid"
+                    },
+                    "apAccountCode": {
+                        "type": "string",
+                        "description": "Mã tài khoản AP",
+                        "example": "331"
+                    },
+                    "isActive": {
+                        "type": "boolean",
+                        "description": "Trạng thái hoạt động"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "description": "Thời gian tạo",
+                        "format": "date-time"
+                    }
+                },
+                "description": "Thông tin đối tác"
+            },
+            "InvoiceLineRequest": {
+                "required": [
+                    "accountId",
+                    "description",
+                    "quantity",
+                    "taxRate",
+                    "unitPrice"
+                ],
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "UUID dòng hóa đơn (null = tạo mới, có giá trị = cập nhật)",
+                        "format": "uuid"
+                    },
+                    "accountId": {
+                        "type": "string",
+                        "description": "UUID tài khoản doanh thu (AR) hoặc chi phí (AP)",
+                        "format": "uuid"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Mô tả mặt hàng / dịch vụ",
+                        "example": "Dịch vụ phần mềm"
+                    },
+                    "quantity": {
+                        "minimum": 0.01,
+                        "exclusiveMinimum": false,
+                        "type": "number",
+                        "description": "Số lượng",
+                        "example": 1.0
+                    },
+                    "unitPrice": {
+                        "minimum": 0.00,
+                        "exclusiveMinimum": false,
+                        "type": "number",
+                        "description": "Đơn giá",
+                        "example": 5000000.0
+                    },
+                    "taxRate": {
+                        "minimum": 0.00,
+                        "exclusiveMinimum": false,
+                        "type": "number",
+                        "description": "Tỷ lệ thuế (%)",
+                        "example": 10.0
+                    }
+                },
+                "description": "Payload dòng hóa đơn"
+            },
+            "InvoiceRequest": {
+                "required": [
+                    "invoiceDate",
+                    "invoiceType",
+                    "lines",
+                    "partnerId"
+                ],
+                "type": "object",
+                "properties": {
+                    "invoiceType": {
+                        "maxLength": 5,
+                        "minLength": 0,
+                        "type": "string",
+                        "description": "Loại hóa đơn (AR: thu, AP: chi) — bắt buộc khi tạo mới",
+                        "example": "AP"
+                    },
+                    "companyId": {
+                        "type": "string",
+                        "description": "UUID công ty — bắt buộc khi tạo mới",
+                        "format": "uuid"
+                    },
+                    "partnerId": {
+                        "type": "string",
+                        "description": "UUID đối tác",
+                        "format": "uuid"
+                    },
+                    "invoiceNumber": {
+                        "maxLength": 100,
+                        "minLength": 0,
+                        "type": "string",
+                        "description": "Số hóa đơn (tùy chọn)",
+                        "example": "INV-2025-001"
+                    },
+                    "invoiceDate": {
+                        "type": "string",
+                        "description": "Ngày phát hành",
+                        "format": "date",
+                        "example": "2025-01-01"
+                    },
+                    "dueDate": {
+                        "type": "string",
+                        "description": "Ngày đến hạn",
+                        "format": "date",
+                        "example": "2025-01-31"
+                    },
+                    "currencyCode": {
+                        "maxLength": 3,
+                        "minLength": 0,
+                        "type": "string",
+                        "description": "Loại tiền tệ",
+                        "example": "VND"
+                    },
+                    "exchangeRate": {
+                        "type": "number",
+                        "description": "Tỷ giá quy đổi (mặc định 1)",
+                        "example": 1.0
+                    },
+                    "lines": {
+                        "type": "array",
+                        "description": "Danh sách dòng hóa đơn — id == null: tạo mới, id != null: cập nhật dòng đó",
+                        "items": {
+                            "$ref": "#/components/schemas/InvoiceLineRequest"
+                        }
+                    }
+                },
+                "description": "Payload tạo / cập nhật hóa đơn"
+            },
+            "ApiResponseInvoiceResponse": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/InvoiceResponse"
+                    }
+                }
+            },
+            "InvoiceLineResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "ID dòng hóa đơn",
+                        "format": "uuid"
+                    },
+                    "accountId": {
+                        "type": "string",
+                        "description": "ID tài khoản",
+                        "format": "uuid"
+                    },
+                    "accountCode": {
+                        "type": "string",
+                        "description": "Mã tài khoản",
+                        "example": "5111"
+                    },
+                    "accountName": {
+                        "type": "string",
+                        "description": "Tên tài khoản",
+                        "example": "Doanh thu phần mềm"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Mô tả mặt hàng"
+                    },
+                    "quantity": {
+                        "type": "number",
+                        "description": "Số lượng"
+                    },
+                    "unitPrice": {
+                        "type": "number",
+                        "description": "Đơn giá"
+                    },
+                    "taxRate": {
+                        "type": "number",
+                        "description": "Tỷ lệ thuế (%)"
+                    },
+                    "taxAmount": {
+                        "type": "number",
+                        "description": "Tiền thuế"
+                    },
+                    "amount": {
+                        "type": "number",
+                        "description": "Thành tiền (trước thuế)"
+                    }
+                },
+                "description": "Chi tiết một dòng hóa đơn"
+            },
+            "InvoiceResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "ID hóa đơn",
+                        "format": "uuid"
+                    },
+                    "invoiceType": {
+                        "type": "string",
+                        "description": "Phân loại hóa đơn (AR/AP)",
+                        "example": "AR"
+                    },
+                    "invoiceNumber": {
+                        "type": "string",
+                        "description": "Số hóa đơn",
+                        "example": "INV-2025-001"
+                    },
+                    "partnerId": {
+                        "type": "string",
+                        "description": "ID Đối tác",
+                        "format": "uuid"
+                    },
+                    "partnerName": {
+                        "type": "string",
+                        "description": "Tên Đối tác",
+                        "example": "Công ty TNHH ABC"
+                    },
+                    "invoiceDate": {
+                        "type": "string",
+                        "description": "Ngày hóa đơn",
+                        "format": "date"
+                    },
+                    "dueDate": {
+                        "type": "string",
+                        "description": "Ngày đến hạn",
+                        "format": "date"
+                    },
+                    "currencyCode": {
+                        "type": "string",
+                        "description": "Mã tiền tệ"
+                    },
+                    "exchangeRate": {
+                        "type": "number",
+                        "description": "Tỷ giá"
+                    },
+                    "subtotal": {
+                        "type": "number",
+                        "description": "Tổng tiền trước thuế"
+                    },
+                    "taxAmount": {
+                        "type": "number",
+                        "description": "Tổng tiền thuế"
+                    },
+                    "totalAmount": {
+                        "type": "number",
+                        "description": "Tổng giá trị hóa đơn (sau thuế)"
+                    },
+                    "paidAmount": {
+                        "type": "number",
+                        "description": "Số tiền đã thanh toán"
+                    },
+                    "status": {
+                        "type": "string",
+                        "description": "Trạng thái (draft, open, in_payment, paid, cancelled)",
+                        "example": "draft"
+                    },
+                    "approvalStatus": {
+                        "type": "string",
+                        "description": "Trạng thái duyệt AP (pending, approved, rejected)"
+                    },
+                    "approvalComment": {
+                        "type": "string",
+                        "description": "Ghi chú phê duyệt / từ chối"
+                    },
+                    "createdBy": {
+                        "type": "string",
+                        "description": "Người lập",
+                        "format": "uuid"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "description": "Thời điểm tạo",
+                        "format": "date-time"
+                    },
+                    "journalEntryId": {
+                        "type": "string",
+                        "description": "ID Bút toán liên kết (nếu đã được duyệt và sinh sổ cái)",
+                        "format": "uuid"
+                    },
+                    "lines": {
+                        "type": "array",
+                        "description": "Chi tiết các dòng hóa đơn (chỉ có khi gọi detail)",
+                        "items": {
+                            "$ref": "#/components/schemas/InvoiceLineResponse"
+                        }
+                    }
+                },
+                "description": "Thông tin hóa đơn"
+            },
+            "CreateBankAccountRequest": {
+                "required": [
+                    "companyId",
+                    "currencyCode",
+                    "name",
+                    "type"
+                ],
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "maxLength": 255,
+                        "minLength": 0,
+                        "type": "string",
+                        "description": "Tên nhận diện tài khoản",
+                        "example": "Techcombank VND"
+                    },
+                    "bankName": {
+                        "maxLength": 255,
+                        "minLength": 0,
+                        "type": "string",
+                        "description": "Tên ngân hàng",
+                        "example": "Techcombank"
+                    },
+                    "accountNumber": {
+                        "maxLength": 100,
+                        "minLength": 0,
+                        "type": "string",
+                        "description": "Số tài khoản",
+                        "example": "1903123456789"
+                    },
+                    "type": {
+                        "maxLength": 20,
+                        "minLength": 0,
+                        "type": "string",
+                        "description": "Loại tài khoản (checking / savings)",
+                        "example": "checking"
+                    },
+                    "currencyCode": {
+                        "maxLength": 3,
+                        "minLength": 0,
+                        "type": "string",
+                        "description": "Mã tiền tệ",
+                        "example": "VND"
+                    },
+                    "openingBalance": {
+                        "type": "number",
+                        "description": "Số dư đầu kỳ",
+                        "example": 0.0
+                    },
+                    "glAccountId": {
+                        "type": "string",
+                        "description": "UUID Tài khoản Kế toán tương ứng (1121..)",
+                        "format": "uuid"
+                    },
+                    "companyId": {
+                        "type": "string",
+                        "description": "UUID Công ty",
+                        "format": "uuid"
+                    }
+                },
+                "description": "Payload tạo/cập nhật tài khoản ngân hàng"
+            },
+            "ApiResponseBankAccountResponse": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/BankAccountResponse"
+                    }
+                }
+            },
+            "BankAccountResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "ID Tài khoản",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "Tên nhận diện",
+                        "example": "Techcombank VND"
+                    },
+                    "bankName": {
+                        "type": "string",
+                        "description": "Tên ngân hàng"
+                    },
+                    "accountNumber": {
+                        "type": "string",
+                        "description": "Số tài khoản"
+                    },
+                    "type": {
+                        "type": "string",
+                        "description": "Loại (checking / savings)"
+                    },
+                    "currencyCode": {
+                        "type": "string",
+                        "description": "Mã tiền tệ",
+                        "example": "VND"
+                    },
+                    "openingBalance": {
+                        "type": "number",
+                        "description": "Số dư đầu kỳ"
+                    },
+                    "isActive": {
+                        "type": "boolean",
+                        "description": "Trạng thái hoạt động"
+                    },
+                    "glAccountId": {
+                        "type": "string",
+                        "description": "ID Tài khoản Kế toán",
+                        "format": "uuid"
+                    },
+                    "glAccountCode": {
+                        "type": "string",
+                        "description": "Mã Tài khoản Kế toán"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "description": "Thời gian tạo",
+                        "format": "date-time"
+                    }
+                },
+                "description": "Thông tin tài khoản ngân hàng"
+            },
+            "CreateAccountRequest": {
+                "required": [
+                    "balanceType",
+                    "code",
+                    "name",
+                    "type"
+                ],
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "maxLength": 20,
+                        "minLength": 0,
+                        "type": "string",
+                        "description": "Mã tài khoản (VD: 1111)",
+                        "example": "1111"
+                    },
+                    "name": {
+                        "maxLength": 255,
+                        "minLength": 0,
+                        "type": "string",
+                        "description": "Tên tài khoản",
+                        "example": "Tiền mặt VND"
+                    },
+                    "type": {
+                        "maxLength": 50,
+                        "minLength": 0,
+                        "type": "string",
+                        "description": "Loại tài khoản (asset, liability, equity, revenue, expense)",
+                        "example": "asset"
+                    },
+                    "balanceType": {
+                        "maxLength": 10,
+                        "minLength": 0,
+                        "type": "string",
+                        "description": "Loại số dư (debit / credit)",
+                        "example": "debit"
+                    },
+                    "parentId": {
+                        "type": "string",
+                        "description": "UUID tài khoản cha (nếu là tài khoản con)",
+                        "format": "uuid"
+                    },
+                    "companyId": {
+                        "type": "string",
+                        "description": "UUID công ty sở hữu tài khoản",
+                        "format": "uuid"
+                    }
+                },
+                "description": "Payload tạo / cập nhật tài khoản kế toán"
+            },
+            "AccountResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "ID tài khoản",
+                        "format": "uuid"
+                    },
+                    "code": {
+                        "type": "string",
+                        "description": "Mã tài khoản",
+                        "example": "1111"
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "Tên tài khoản",
+                        "example": "Tiền mặt VND"
+                    },
+                    "type": {
+                        "type": "string",
+                        "description": "Loại tài khoản",
+                        "example": "asset"
+                    },
+                    "balanceType": {
+                        "type": "string",
+                        "description": "Loại số dư",
+                        "example": "debit"
+                    },
+                    "parentId": {
+                        "type": "string",
+                        "description": "ID tài khoản cha",
+                        "format": "uuid"
+                    },
+                    "parentName": {
+                        "type": "string",
+                        "description": "Tên tài khoản cha"
+                    },
+                    "isActive": {
+                        "type": "boolean",
+                        "description": "Trạng thái hoạt động"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "description": "Thời điểm tạo",
+                        "format": "date-time"
+                    },
+                    "children": {
+                        "type": "array",
+                        "description": "Danh sách tài khoản con (dạng cây)",
+                        "items": {
+                            "$ref": "#/components/schemas/AccountResponse"
+                        }
+                    }
+                },
+                "description": "Thông tin tài khoản kế toán"
+            },
+            "ApiResponseAccountResponse": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/AccountResponse"
+                    }
+                }
+            },
+            "ApiResponsePagedResponsePaymentResponse": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/PagedResponsePaymentResponse"
+                    }
+                }
+            },
+            "PagedResponsePaymentResponse": {
+                "type": "object",
+                "properties": {
+                    "content": {
+                        "type": "array",
+                        "description": "Danh sách phần tử",
+                        "items": {
+                            "$ref": "#/components/schemas/PaymentResponse"
+                        }
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": "Trang hiện tại (0-indexed)",
+                        "format": "int32",
+                        "example": 0
+                    },
+                    "size": {
+                        "type": "integer",
+                        "description": "Số phần tử mỗi trang",
+                        "format": "int32",
+                        "example": 20
+                    },
+                    "totalElements": {
+                        "type": "integer",
+                        "description": "Tổng số phần tử",
+                        "format": "int64",
+                        "example": 100
+                    },
+                    "totalPages": {
+                        "type": "integer",
+                        "description": "Tổng số trang",
+                        "format": "int32",
+                        "example": 5
+                    },
+                    "hasPrevious": {
+                        "type": "boolean",
+                        "description": "Có trang trước không",
+                        "example": false
+                    },
+                    "hasNext": {
+                        "type": "boolean",
+                        "description": "Có trang sau không",
+                        "example": true
+                    }
+                },
+                "description": "Wrapper cho danh sách có phân trang"
+            },
+            "ApiResponsePagedResponsePartnerResponse": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/PagedResponsePartnerResponse"
+                    }
+                }
+            },
+            "PagedResponsePartnerResponse": {
+                "type": "object",
+                "properties": {
+                    "content": {
+                        "type": "array",
+                        "description": "Danh sách phần tử",
+                        "items": {
+                            "$ref": "#/components/schemas/PartnerResponse"
+                        }
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": "Trang hiện tại (0-indexed)",
+                        "format": "int32",
+                        "example": 0
+                    },
+                    "size": {
+                        "type": "integer",
+                        "description": "Số phần tử mỗi trang",
+                        "format": "int32",
+                        "example": 20
+                    },
+                    "totalElements": {
+                        "type": "integer",
+                        "description": "Tổng số phần tử",
+                        "format": "int64",
+                        "example": 100
+                    },
+                    "totalPages": {
+                        "type": "integer",
+                        "description": "Tổng số trang",
+                        "format": "int32",
+                        "example": 5
+                    },
+                    "hasPrevious": {
+                        "type": "boolean",
+                        "description": "Có trang trước không",
+                        "example": false
+                    },
+                    "hasNext": {
+                        "type": "boolean",
+                        "description": "Có trang sau không",
+                        "example": true
+                    }
+                },
+                "description": "Wrapper cho danh sách có phân trang"
+            },
+            "ApiResponseListInvoiceResponse": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/InvoiceResponse"
+                        }
+                    }
+                }
+            },
+            "ApiResponseBigDecimal": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "type": "number"
+                    }
+                }
+            },
+            "ApiResponsePagedResponseInvoiceResponse": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/PagedResponseInvoiceResponse"
+                    }
+                }
+            },
+            "PagedResponseInvoiceResponse": {
+                "type": "object",
+                "properties": {
+                    "content": {
+                        "type": "array",
+                        "description": "Danh sách phần tử",
+                        "items": {
+                            "$ref": "#/components/schemas/InvoiceResponse"
+                        }
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": "Trang hiện tại (0-indexed)",
+                        "format": "int32",
+                        "example": 0
+                    },
+                    "size": {
+                        "type": "integer",
+                        "description": "Số phần tử mỗi trang",
+                        "format": "int32",
+                        "example": 20
+                    },
+                    "totalElements": {
+                        "type": "integer",
+                        "description": "Tổng số phần tử",
+                        "format": "int64",
+                        "example": 100
+                    },
+                    "totalPages": {
+                        "type": "integer",
+                        "description": "Tổng số trang",
+                        "format": "int32",
+                        "example": 5
+                    },
+                    "hasPrevious": {
+                        "type": "boolean",
+                        "description": "Có trang trước không",
+                        "example": false
+                    },
+                    "hasNext": {
+                        "type": "boolean",
+                        "description": "Có trang sau không",
+                        "example": true
+                    }
+                },
+                "description": "Wrapper cho danh sách có phân trang"
+            },
+            "ApiResponseString": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "type": "string"
+                    }
+                }
+            },
+            "ApiResponsePagedResponseBankAccountResponse": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/PagedResponseBankAccountResponse"
+                    }
+                }
+            },
+            "PagedResponseBankAccountResponse": {
+                "type": "object",
+                "properties": {
+                    "content": {
+                        "type": "array",
+                        "description": "Danh sách phần tử",
+                        "items": {
+                            "$ref": "#/components/schemas/BankAccountResponse"
+                        }
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": "Trang hiện tại (0-indexed)",
+                        "format": "int32",
+                        "example": 0
+                    },
+                    "size": {
+                        "type": "integer",
+                        "description": "Số phần tử mỗi trang",
+                        "format": "int32",
+                        "example": 20
+                    },
+                    "totalElements": {
+                        "type": "integer",
+                        "description": "Tổng số phần tử",
+                        "format": "int64",
+                        "example": 100
+                    },
+                    "totalPages": {
+                        "type": "integer",
+                        "description": "Tổng số trang",
+                        "format": "int32",
+                        "example": 5
+                    },
+                    "hasPrevious": {
+                        "type": "boolean",
+                        "description": "Có trang trước không",
+                        "example": false
+                    },
+                    "hasNext": {
+                        "type": "boolean",
+                        "description": "Có trang sau không",
+                        "example": true
+                    }
+                },
+                "description": "Wrapper cho danh sách có phân trang"
+            },
+            "ApiResponseDashboardSummaryResponse": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/DashboardSummaryResponse"
+                    }
+                }
+            },
+            "DashboardSummaryResponse": {
+                "type": "object",
+                "properties": {
+                    "kpi": {
+                        "$ref": "#/components/schemas/KpiStats"
+                    },
+                    "invoiceStatusStats": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/InvoiceStatusStat"
+                        }
+                    },
+                    "monthlyFlow": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MonthlyFlowStat"
+                        }
+                    },
+                    "pendingInvoices": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PendingInvoiceItem"
+                        }
+                    },
+                    "recentPayments": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RecentPaymentItem"
+                        }
+                    }
+                }
+            },
+            "InvoiceStatusStat": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "color": {
+                        "type": "string"
+                    }
+                }
+            },
+            "KpiStats": {
+                "type": "object",
+                "properties": {
+                    "totalAr": {
+                        "type": "number"
+                    },
+                    "totalAp": {
+                        "type": "number"
+                    },
+                    "paymentsThisMonth": {
+                        "type": "number"
+                    },
+                    "pendingApprovalCount": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                }
+            },
+            "MonthlyFlowStat": {
+                "type": "object",
+                "properties": {
+                    "month": {
+                        "type": "string"
+                    },
+                    "revenue": {
+                        "type": "number"
+                    },
+                    "expense": {
+                        "type": "number"
+                    }
+                }
+            },
+            "PendingInvoiceItem": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "invoiceNumber": {
+                        "type": "string"
+                    },
+                    "partnerName": {
+                        "type": "string"
+                    },
+                    "invoiceType": {
+                        "type": "string"
+                    },
+                    "totalAmount": {
+                        "type": "number"
+                    },
+                    "invoiceDate": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "approvalStatus": {
+                        "type": "string"
+                    }
+                }
+            },
+            "RecentPaymentItem": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "partnerName": {
+                        "type": "string"
+                    },
+                    "amount": {
+                        "type": "number"
+                    },
+                    "paymentDate": {
+                        "type": "string"
+                    },
+                    "posted": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "ApiResponsePagedResponseAuditLogResponse": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/PagedResponseAuditLogResponse"
+                    }
+                }
+            },
+            "AuditLogResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "tableName": {
+                        "type": "string"
+                    },
+                    "recordId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "action": {
+                        "type": "string"
+                    },
+                    "changedBy": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "changedByName": {
+                        "type": "string"
+                    },
+                    "changedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "oldData": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "object"
+                        }
+                    },
+                    "newData": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "object"
+                        }
+                    }
+                },
+                "description": "Danh sách phần tử"
+            },
+            "PagedResponseAuditLogResponse": {
+                "type": "object",
+                "properties": {
+                    "content": {
+                        "type": "array",
+                        "description": "Danh sách phần tử",
+                        "items": {
+                            "$ref": "#/components/schemas/AuditLogResponse"
+                        }
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": "Trang hiện tại (0-indexed)",
+                        "format": "int32",
+                        "example": 0
+                    },
+                    "size": {
+                        "type": "integer",
+                        "description": "Số phần tử mỗi trang",
+                        "format": "int32",
+                        "example": 20
+                    },
+                    "totalElements": {
+                        "type": "integer",
+                        "description": "Tổng số phần tử",
+                        "format": "int64",
+                        "example": 100
+                    },
+                    "totalPages": {
+                        "type": "integer",
+                        "description": "Tổng số trang",
+                        "format": "int32",
+                        "example": 5
+                    },
+                    "hasPrevious": {
+                        "type": "boolean",
+                        "description": "Có trang trước không",
+                        "example": false
+                    },
+                    "hasNext": {
+                        "type": "boolean",
+                        "description": "Có trang sau không",
+                        "example": true
+                    }
+                },
+                "description": "Wrapper cho danh sách có phân trang"
+            },
+            "ApiResponseListAuditLogResponse": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AuditLogResponse"
+                        }
+                    }
+                }
+            },
+            "ApiResponsePagedResponseJournalEntryResponse": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/PagedResponseJournalEntryResponse"
+                    }
+                }
+            },
+            "JournalEntryResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "ID chứng từ",
+                        "format": "uuid"
+                    },
+                    "entryDate": {
+                        "type": "string",
+                        "description": "Ngày chứng từ",
+                        "format": "date",
+                        "example": "2025-01-15"
+                    },
+                    "reference": {
+                        "type": "string",
+                        "description": "Số tham chiếu",
+                        "example": "REF-2025-001"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Mô tả chứng từ"
+                    },
+                    "status": {
+                        "type": "string",
+                        "description": "Trạng thái (draft / posted / cancelled)",
+                        "example": "draft"
+                    },
+                    "source": {
+                        "type": "string",
+                        "description": "Nguồn tạo (manual, invoice, payment, ...)",
+                        "example": "manual"
+                    },
+                    "periodId": {
+                        "type": "string",
+                        "description": "ID kỳ kế toán (tham chiếu, không hiển thị trong UI)",
+                        "format": "uuid"
+                    },
+                    "createdBy": {
+                        "type": "string",
+                        "description": "Người tạo",
+                        "format": "uuid"
+                    },
+                    "postedBy": {
+                        "type": "string",
+                        "description": "Người post",
+                        "format": "uuid"
+                    },
+                    "postedAt": {
+                        "type": "string",
+                        "description": "Thời điểm post",
+                        "format": "date-time"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "description": "Thời điểm tạo",
+                        "format": "date-time"
+                    },
+                    "lines": {
+                        "type": "array",
+                        "description": "Danh sách dòng bút toán (chỉ có trong API detail)",
+                        "items": {
+                            "$ref": "#/components/schemas/JournalLineResponse"
+                        }
+                    }
+                },
+                "description": "Thông tin chứng từ kế toán"
+            },
+            "JournalLineResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "ID dòng bút toán",
+                        "format": "uuid"
+                    },
+                    "accountId": {
+                        "type": "string",
+                        "description": "UUID tài khoản",
+                        "format": "uuid"
+                    },
+                    "accountCode": {
+                        "type": "string",
+                        "description": "Mã tài khoản",
+                        "example": "1111"
+                    },
+                    "accountName": {
+                        "type": "string",
+                        "description": "Tên tài khoản",
+                        "example": "Tiền mặt VND"
+                    },
+                    "partnerId": {
+                        "type": "string",
+                        "description": "UUID đối tác",
+                        "format": "uuid"
+                    },
+                    "partnerName": {
+                        "type": "string",
+                        "description": "Tên đối tác"
+                    },
+                    "debit": {
+                        "type": "number",
+                        "description": "Số tiền Nợ"
+                    },
+                    "credit": {
+                        "type": "number",
+                        "description": "Số tiền Có"
+                    },
+                    "currencyCode": {
+                        "type": "string",
+                        "description": "Mã tiền tệ",
+                        "example": "VND"
+                    },
+                    "amountCurrency": {
+                        "type": "number",
+                        "description": "Số tiền tiền tệ gốc"
+                    },
+                    "exchangeRate": {
+                        "type": "number",
+                        "description": "Tỷ giá"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Mô tả"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "description": "Thời điểm tạo",
+                        "format": "date-time"
+                    }
+                },
+                "description": "Một dòng bút toán"
+            },
+            "PagedResponseJournalEntryResponse": {
+                "type": "object",
+                "properties": {
+                    "content": {
+                        "type": "array",
+                        "description": "Danh sách phần tử",
+                        "items": {
+                            "$ref": "#/components/schemas/JournalEntryResponse"
+                        }
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": "Trang hiện tại (0-indexed)",
+                        "format": "int32",
+                        "example": 0
+                    },
+                    "size": {
+                        "type": "integer",
+                        "description": "Số phần tử mỗi trang",
+                        "format": "int32",
+                        "example": 20
+                    },
+                    "totalElements": {
+                        "type": "integer",
+                        "description": "Tổng số phần tử",
+                        "format": "int64",
+                        "example": 100
+                    },
+                    "totalPages": {
+                        "type": "integer",
+                        "description": "Tổng số trang",
+                        "format": "int32",
+                        "example": 5
+                    },
+                    "hasPrevious": {
+                        "type": "boolean",
+                        "description": "Có trang trước không",
+                        "example": false
+                    },
+                    "hasNext": {
+                        "type": "boolean",
+                        "description": "Có trang sau không",
+                        "example": true
+                    }
+                },
+                "description": "Wrapper cho danh sách có phân trang"
+            },
+            "ApiResponseJournalEntryResponse": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/JournalEntryResponse"
+                    }
+                }
+            },
+            "ApiResponseListAccountResponse": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AccountResponse"
+                        }
+                    }
+                }
+            },
+            "AccountBalanceResponse": {
+                "type": "object",
+                "properties": {
+                    "accountCode": {
+                        "type": "string",
+                        "description": "Mã tài khoản",
+                        "example": "1111"
+                    },
+                    "accountName": {
+                        "type": "string",
+                        "description": "Tên tài khoản",
+                        "example": "Tiền mặt VND"
+                    },
+                    "totalDebit": {
+                        "type": "number",
+                        "description": "Tổng phát sinh Nợ trong kỳ"
+                    },
+                    "totalCredit": {
+                        "type": "number",
+                        "description": "Tổng phát sinh Có trong kỳ"
+                    },
+                    "openingBalance": {
+                        "type": "number",
+                        "description": "Số dư đầu kỳ"
+                    },
+                    "closingBalance": {
+                        "type": "number",
+                        "description": "Số dư cuối kỳ"
+                    }
+                },
+                "description": "Số dư tài khoản theo kỳ hoặc ngày"
+            },
+            "ApiResponseAccountBalanceResponse": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/AccountBalanceResponse"
+                    }
+                }
+            },
+            "ApiResponsePagedResponseAccountResponse": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/PagedResponseAccountResponse"
+                    }
+                }
+            },
+            "PagedResponseAccountResponse": {
+                "type": "object",
+                "properties": {
+                    "content": {
+                        "type": "array",
+                        "description": "Danh sách phần tử",
+                        "items": {
+                            "$ref": "#/components/schemas/AccountResponse"
+                        }
+                    },
+                    "page": {
+                        "type": "integer",
+                        "description": "Trang hiện tại (0-indexed)",
+                        "format": "int32",
+                        "example": 0
+                    },
+                    "size": {
+                        "type": "integer",
+                        "description": "Số phần tử mỗi trang",
+                        "format": "int32",
+                        "example": 20
+                    },
+                    "totalElements": {
+                        "type": "integer",
+                        "description": "Tổng số phần tử",
+                        "format": "int64",
+                        "example": 100
+                    },
+                    "totalPages": {
+                        "type": "integer",
+                        "description": "Tổng số trang",
+                        "format": "int32",
+                        "example": 5
+                    },
+                    "hasPrevious": {
+                        "type": "boolean",
+                        "description": "Có trang trước không",
+                        "example": false
+                    },
+                    "hasNext": {
+                        "type": "boolean",
+                        "description": "Có trang sau không",
+                        "example": true
+                    }
+                },
+                "description": "Wrapper cho danh sách có phân trang"
+            },
+            "ApiResponseVoid": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "type": "object"
+                    }
+                }
+            }
+        }
+    }
+}

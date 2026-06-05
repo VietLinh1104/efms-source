@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.env
+.efms-mcp/
+*.log
+.DS_Store
